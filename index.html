@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Crash Script Max Premium</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Orbitron:wght@500;800;900&display=swap');
+
+        :root {
+            --neon-cyan: #00f3ff;
+            --neon-magenta: #ff0055;
+            --neon-purple: #b000ff;
+            --gold: #ffd700;
+            --bg-dark: #030307;
+            --glass-bg: rgba(10, 11, 20, 0.75);
+            --glass-border: rgba(0, 243, 255, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%;
+            /* استخدام dvh مهم جداً للهواتف ليتجاهل شريط المتصفح */
+            min-height: 100dvh; 
+            overflow: hidden;
+            background-color: var(--bg-dark);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .premium-wrapper {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 450px;
+            /* تصغير الهوامش الجانبية للهواتف الصغيرة */
+            padding: 15px; 
+            perspective: 1000px;
+        }
+
+        .main-card {
+            background: var(--glass-bg);
+            border: 2px solid var(--glass-border);
+            border-radius: 30px;
+            /* حماية الكارت من الخروج عن الشاشة وجعله قابل للتمرير داخلياً إذا لزم الأمر */
+            max-height: 95dvh;
+            overflow-y: auto;
+            padding: clamp(20px, 5vw, 35px) clamp(15px, 4vw, 25px);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 
+                        inset 0 1px 3px rgba(255, 255, 255, 0.1),
+                        0 0 30px rgba(0, 243, 255, 0.05);
+            transform-style: preserve-3d;
+            transition: all 0.5s ease;
+        }
+
+        /* إخفاء شريط التمرير مع بقاء الوظيفة */
+        .main-card::-webkit-scrollbar {
+            width: 0px;
+        }
+
+        .header-area {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .main-title {
+            font-family: 'Orbitron', sans-serif;
+            /* استخدام clamp ليصغر الخط على الشاشات الصغيرة ويكبر على الشاشات الأكبر */
+            font-size: clamp(1.8rem, 7vw, 2.3rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #fff 20%, var(--neon-cyan) 50%, var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(0, 243, 255, 0.4));
+            letter-spacing: 1px;
+            animation: pulseGlow 3s infinite ease-in-out;
+        }
+
+        .dev-tag {
+            font-family: 'Orbitron', sans-serif;
+            display: inline-block;
+            font-size: clamp(0.7rem, 3vw, 0.85rem);
+            font-weight: 800;
+            color: #000;
+            background: linear-gradient(90deg, var(--neon-cyan), #00ffaa);
+            padding: 4px 16px;
+            border-radius: 50px;
+            margin-top: 8px;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+            letter-spacing: 2px;
+        }
+
+        .vip-promo {
+            background: linear-gradient(90deg, rgba(255, 215, 0, 0.03), rgba(255, 215, 0, 0.15), rgba(255, 215, 0, 0.03));
+            border-top: 1px solid rgba(255, 215, 0, 0.3);
+            border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+            padding: 10px;
+            text-align: center;
+            font-weight: 900;
+            font-size: clamp(0.9rem, 4vw, 1.1rem);
+            color: #fff;
+            letter-spacing: 1px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+        }
+        .vip-promo span {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--gold);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+        }
+
+        .field-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .cyber-input {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(5, 6, 10, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 2px solid rgba(0, 243, 255, 0.2);
+            border-radius: 16px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            text-align: right;
+        }
+
+        .cyber-input:focus {
+            border-color: var(--neon-cyan);
+            border-bottom-color: var(--neon-purple);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.15);
+            background: rgba(5, 6, 10, 0.95);
+        }
+
+        .error-popup {
+            color: var(--neon-magenta);
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-top: 8px;
+            display: none;
+            text-shadow: 0 0 10px rgba(255, 0, 85, 0.3);
+        }
+
+        .grid-title {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 10px;
+            font-weight: 700;
+            display: block;
+        }
+
+        .platform-flex {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .premium-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .premium-card span {
+            font-size: clamp(0.7rem, 2.5vw, 0.85rem);
+            font-weight: 700;
+            color: rgba(255,255,255,0.5);
+            transition: color 0.3s;
+        }
+
+        .premium-card .neon-dot {
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .premium-card.active {
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.1), rgba(176, 0, 255, 0.05));
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+            transform: scale(1.03);
+        }
+
+        .premium-card.active span {
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        .premium-card.active .neon-dot {
+            border-color: var(--neon-cyan);
+            background: var(--neon-cyan);
+            box-shadow: 0 0 12px var(--neon-cyan), 0 0 20px var(--neon-cyan);
+        }
+
+        .premium-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+            border: none;
+            border-radius: 14px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 900;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 25px rgba(176, 0, 255, 0.3);
+        }
+
+        .premium-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+
+        .premium-btn:hover::before {
+            left: 100%;
+        }
+
+        .premium-btn:active {
+            transform: scale(0.98);
+        }
+
+        .premium-btn:disabled {
+            background: #15161e;
+            color: #444;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        #page-dashboard { display: none; }
+
+        .dashboard-stats {
+            background: rgba(5, 6, 10, 0.6);
+            border: 1px solid rgba(255,255,255,0.03);
+            border-left: 4px solid var(--neon-cyan);
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: clamp(0.8rem, 3.5vw, 0.95rem);
+        }
+        .stat-line:last-child { margin-bottom: 0; }
+        .stat-lbl { color: rgba(255,255,255,0.5); }
+        .stat-val { font-weight: 700; color: #fff; }
+        .stat-val.active-script { color: var(--neon-cyan); text-shadow: 0 0 10px rgba(0,243,255,0.4); }
+
+        /* جعل الرادار يتأقلم مع حجم الشاشة */
+        .holo-radar-container {
+            position: relative;
+            width: min(210px, 50vw);
+            height: min(210px, 50vw);
+            margin: 0 auto 30px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .radar-layer {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px dashed rgba(0, 243, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .layer-outer {
+            width: 100%; height: 100%;
+            border: 2px solid rgba(176, 0, 255, 0.1);
+            border-top-color: var(--neon-purple);
+            animation: rotateClockwise 8s linear infinite;
+        }
+
+        .layer-mid {
+            width: 80%; height: 80%;
+            border: 2px dashed rgba(0, 243, 255, 0.2);
+            border-bottom-color: var(--neon-cyan);
+            animation: rotateCounterClockwise 5s linear infinite;
+        }
+
+        .layer-inner {
+            width: 60%; height: 60%;
+            background: rgba(0, 243, 255, 0.02);
+            border: 1px double rgba(0, 243, 255, 0.3);
+            box-shadow: inset 0 0 20px rgba(0, 243, 255, 0.2);
+        }
+
+        .holo-radar-container.scanning .layer-outer {
+            animation: rotateClockwise 0.5s linear infinite;
+            border-color: var(--neon-magenta);
+        }
+        .holo-radar-container.scanning .layer-mid {
+            animation: rotateCounterClockwise 0.3s linear infinite;
+            border-color: var(--neon-cyan);
+        }
+        .holo-radar-container.scanning .layer-inner {
+            box-shadow: inset 0 0 40px rgba(255, 0, 85, 0.4);
+            border-color: var(--neon-magenta);
+        }
+
+        .live-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.2rem, 9vw, 3.2rem);
+            font-weight: 900;
+            z-index: 5;
+            text-shadow: 0 0 25px rgba(255,255,255,0.3);
+            transition: all 0.3s;
+        }
+
+        .holo-radar-container.scanning .live-number {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 30px var(--neon-cyan);
+            scale: 0.9;
+        }
+
+        .matrix-loader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #020204;
+            z-index: 10000;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .tech-spinner {
+            width: 60px;
+            height: 60px;
+            border: 3px double rgba(0,243,255,0.1);
+            border-top: 3px solid var(--neon-cyan);
+            border-bottom: 3px solid var(--neon-purple);
+            border-radius: 50%;
+            animation: rotateClockwise 0.8s infinite linear;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .log-text {
+            font-family: 'Orbitron', 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: var(--neon-cyan);
+            letter-spacing: 2px;
+            height: 20px;
+            text-shadow: 0 0 8px var(--neon-cyan);
+        }
+
+        @keyframes rotateClockwise { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes rotateCounterClockwise { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
+        @keyframes pulseGlow { 0%, 100% { filter: drop-shadow(0 0 10px rgba(0,243,255,0.3)); } 50% { filter: drop-shadow(0 0 25px rgba(0,243,255,0.6)); } }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="premium-wrapper">
+        <div class="main-card" id="card3D">
+            
+            <div class="header-area">
+                <h1 class="main-title">Crash Script Max</h1>
+                <div class="dev-tag">DEVELOPER LYRBIT</div>
+            </div>
+
+            <div class="vip-promo">Promocode : <span>LYRBIT</span></div>
+
+            <div id="page-login">
+                <div class="field-group">
+                    <input type="number" id="accId" class="cyber-input" placeholder="أدخل ID الحساب" inputmode="numeric">
+                    <div id="errId" class="error-popup">❌ معرف الحساب (ID) غير صحيح!</div>
+                </div>
+
+                <div class="field-group">
+                    <input type="text" id="scriptKey" class="cyber-input" placeholder="أدخل مفتاح التفعيل (Key)" autocomplete="off">
+                    <div id="errKey" class="error-popup">❌ كود المفتاح المدخل غير صحيح!</div>
+                </div>
+
+                <span class="grid-title">اختر المنصة المستهدفة:</span>
+                <div class="platform-flex">
+                    <div class="premium-card" onclick="selectPlatform('Megapari', this)">
+                        <div class="neon-dot"></div>
+                        <span>Megapari</span>
+                    </div>
+                    <div class="premium-card" onclick="selectPlatform('1XBet', this)">
+                        <div class="neon-dot"></div>
+                        <span>1XBet</span>
+                    </div>
+                    <div class="premium-card" onclick="selectPlatform('Melbet', this)">
+                        <div class="neon-dot"></div>
+                        <span>Melbet</span>
+                    </div>
+                </div>
+                <div id="errPlatform" class="error-popup" style="margin-top: -20px; margin-bottom: 25px;">❌ يجب تحديد واحدة من المنصات للربط!</div>
+
+                <button class="premium-btn" onclick="validateAndInject()">تسجيل ودخول آمن</button>
+            </div>
+
+            <div id="page-dashboard">
+                <div class="dashboard-stats">
+                    <div class="stat-line">
+                        <span class="stat-lbl">السكريبت الحقيقي:</span>
+                        <span class="stat-val active-script">Crash Script Max</span>
+                    </div>
+                    <div class="stat-line">
+                        <span class="stat-lbl">المنصة المتصلة:</span>
+                        <span class="stat-val" id="lblPlatform">-</span>
+                    </div>
+                    <div class="stat-line">
+                        <span class="stat-lbl">معرف المستخدم (ID):</span>
+                        <span class="stat-val" id="lblId">-</span>
+                    </div>
+                </div>
+
+                <div class="holo-radar-container" id="radarContainer">
+                    <div class="radar-layer layer-outer"></div>
+                    <div class="radar-layer layer-mid"></div>
+                    <div class="radar-layer layer-inner"></div>
+                    <div class="live-number" id="resultDisplay">1.00x</div>
+                </div>
+
+                <button class="premium-btn" id="predictBtn" onclick="firePremiumPrediction()">Predict</button>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="matrix-loader" id="loaderOverlay">
+        <div class="tech-spinner"></div>
+        <div class="log-text" id="logText">INITIALIZING SYSTEM...</div>
+    </div>
+
+    <script>
+        let chosenPlatform = "";
+
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.6;
+                this.vy = (Math.random() - 0.5) * 0.6;
+                this.radius = Math.random() * 2 + 1;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 243, 255, 0.4)';
+                ctx.fill();
+            }
+        }
+
+        // تقليل عدد الجزيئات قليلاً لضمان أداء سلس جداً على متصفحات الهواتف (Netlify mobile view)
+        const particleCount = window.innerWidth < 600 ? 25 : 45;
+        for (let i = 0; i < particleCount; i++) particles.push(new Particle());
+
+        function animateBackground() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 100) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(176, 0, 255, ${0.15 * (1 - dist/100)})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateBackground);
+        }
+        animateBackground();
+
+        function selectPlatform(platform, element) {
+            document.querySelectorAll('.premium-card').forEach(c => c.classList.remove('active'));
+            element.classList.add('active');
+            chosenPlatform = platform;
+            document.getElementById('errPlatform').style.display = 'none';
+        }
+
+        function validateAndInject() {
+            const idVal = document.getElementById('accId').value.trim();
+            const keyVal = document.getElementById('scriptKey').value.trim();
+
+            document.getElementById('errId').style.display = 'none';
+            document.getElementById('errKey').style.display = 'none';
+            document.getElementById('errPlatform').style.display = 'none';
+
+            let valid = true;
+
+            const idRule = /^\d{9,14}$/;
+            if (!idRule.test(idVal)) {
+                document.getElementById('errId').style.display = 'block';
+                valid = false;
+            }
+
+            if (keyVal !== 'LYRBIT') {
+                document.getElementById('errKey').style.display = 'block';
+                valid = false;
+            }
+
+            if (!chosenPlatform) {
+                document.getElementById('errPlatform').style.display = 'block';
+                valid = false;
+            }
+
+            if (!valid) return;
+
+            const overlay = document.getElementById('loaderOverlay');
+            const logText = document.getElementById('logText');
+            overlay.style.display = 'flex';
+
+            const logs = [
+                "BYPASSING SECURITY...",
+                "INJECTING CRASH SCRIPT MAX...",
+                "ESTABLISHING SECURE HANDSHAKE...",
+                "SUCCESSFULLY CONNECTED!"
+            ];
+            
+            let logIndex = 0;
+            const logInterval = setInterval(() => {
+                logIndex++;
+                if (logIndex < logs.length) {
+                    logText.innerText = logs[logIndex];
+                }
+            }, 600);
+
+            setTimeout(() => {
+                clearInterval(logInterval);
+                overlay.style.display = 'none';
+                document.getElementById('page-login').style.display = 'none';
+                document.getElementById('page-dashboard').style.display = 'block';
+                
+                document.getElementById('lblId').innerText = idVal;
+                document.getElementById('lblPlatform').innerText = chosenPlatform;
+            }, 2600);
+        }
+
+        function firePremiumPrediction() {
+            const btn = document.getElementById('predictBtn');
+            const radar = document.getElementById('radarContainer');
+            const display = document.getElementById('resultDisplay');
+
+            btn.disabled = true;
+            radar.classList.add('scanning');
+
+            const min = 1.08;
+            const max = 2.11;
+            const finalResult = (Math.random() * (max - min) + min).toFixed(2);
+
+            const duration = 1800; 
+            const startTime = performance.now();
+
+            function updateCounter(now) {
+                const elapsed = now - startTime;
+                if (elapsed < duration) {
+                    const tempNum = (Math.random() * (max - min) + min).toFixed(2);
+                    display.innerText = tempNum + "x";
+                    requestAnimationFrame(updateCounter);
+                } else {
+                    radar.classList.remove('scanning');
+                    display.innerText = finalResult + "x";
+                    display.style.color = "var(--neon-cyan)";
+                    display.style.textShadow = "0 0 25px var(--neon-cyan)";
+                    btn.disabled = false;
+                }
+            }
+            requestAnimationFrame(updateCounter);
+        }
+
+        // --- إصلاح مشكلة Netlify (الشاشة البيضاء) وتوافقية الـ Mobile ---
+        // تفعيل الـ 3D فقط على الأجهزة التي تدعم مؤشر الماوس الدقيق (الكمبيوتر)
+        // هذا يمنع طيران الكارت خارج الشاشة عند اللمس بالخطأ على الهاتف
+        const card = document.getElementById('card3D');
+        if (window.matchMedia("(pointer: fine)").matches) {
+            document.addEventListener('mousemove', (e) => {
+                const xAxis = (window.innerWidth / 2 - e.pageX) / 35;
+                const yAxis = (window.innerHeight / 2 - e.pageY) / 35;
+                card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+            });
+            
+            // إعادة الكارت لوضعه الطبيعي عند خروج الماوس من الشاشة
+            document.addEventListener('mouseleave', () => {
+                card.style.transform = `rotateY(0deg) rotateX(0deg)`;
+            });
+        }
+    </script>
+</body>
+</html>
